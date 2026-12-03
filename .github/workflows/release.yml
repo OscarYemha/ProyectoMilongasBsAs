@@ -1,0 +1,52 @@
+name: Release
+
+# Se ejecuta al subir un tag de versión, por ejemplo: git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Ejecutar tests
+        run: dotnet test Milongas.Extractor.Tests --configuration Release
+
+      - name: Publicar la aplicación (Windows x64, incluye .NET)
+        run: >
+          dotnet publish Milongas.App/Milongas.App.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output publish/MilongasBsAs
+
+      - name: Armar el zip
+        shell: pwsh
+        run: |
+          Copy-Item README.md publish/MilongasBsAs/
+          Compress-Archive -Path publish/MilongasBsAs -DestinationPath "MilongasBsAs-${{ github.ref_name }}-win-x64.zip"
+
+      - name: Crear la versión en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          name: MilongaApp ${{ github.ref_name }}
+          files: MilongasBsAs-${{ github.ref_name }}-win-x64.zip
+          body: |
+            Versión para Windows 10 y 11 (64 bits). No requiere instalar .NET.
+
+            **Cómo usarla**
+            1. Descargá `MilongasBsAs-${{ github.ref_name }}-win-x64.zip` y descomprimilo.
+            2. Abrí `Milongas.App.exe`.
+
+            Usa Microsoft Edge (incluido en Windows) para leer la agenda de hoy-milonga.com, así que necesita conexión a internet.
+            Como el ejecutable no está firmado, Windows puede mostrar el aviso "Windows protegió su PC": tocá "Más información" y después "Ejecutar de todas formas".
