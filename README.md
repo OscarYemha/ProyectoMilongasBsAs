@@ -1,10 +1,18 @@
 ﻿# Agenda de Milongas de Buenos Aires
 
+[![CI](https://github.com/OscarYemha/ProyectoMilongasBsAs/actions/workflows/ci.yml/badge.svg)](https://github.com/OscarYemha/ProyectoMilongasBsAs/actions/workflows/ci.yml)
+
 Aplicación de escritorio desarrollada en **C# y .NET 8** para consultar, filtrar y explorar la agenda de milongas de Buenos Aires.
 
 La aplicación obtiene información pública desde **Hoy Milonga** mediante navegación automatizada y procesamiento de HTML, y presenta los eventos en una interfaz **Windows Forms** con carga automática y progresiva, filtros, vistas de detalle y cálculo de distancias.
 
 El proyecto busca centralizar la información útil de cada milonga en una interfaz simple, permitiendo consultar rápidamente qué eventos hay disponibles, dónde se realizan, sus horarios, clases y demás información relevante.
+
+## Descarga
+
+Podés probar la aplicación sin compilarla: descargá el `.zip` de la [última versión](https://github.com/OscarYemha/ProyectoMilongasBsAs/releases/latest), descomprimilo y abrí `Milongas.App.exe`.
+
+Funciona en Windows 10 y 11 (64 bits), no requiere instalar .NET y usa Microsoft Edge, que ya viene con Windows. Como el ejecutable no está firmado, Windows puede mostrar el aviso "Windows protegió su PC": tocá "Más información" y después "Ejecutar de todas formas".
 
 ## Capturas
 
@@ -188,7 +196,7 @@ El archivo se genera en tiempo de ejecución y no forma parte del repositorio.
 - Windows
 - .NET 8 SDK
 - Visual Studio 2022 o compatible
-- Navegadores de Microsoft Playwright
+- Microsoft Edge (incluido en Windows) o, en su defecto, Chromium para Playwright
 
 ### Pasos
 
@@ -198,12 +206,26 @@ Después de clonar el repositorio:
 2. Restaurar los paquetes NuGet.
 3. Asegurarse de que `Milongas.App` sea el proyecto de inicio.
 4. Compilar la solución.
-5. Verificar que Chromium para Playwright se encuentre instalado.
-6. Ejecutar la aplicación.
+5. Ejecutar la aplicación.
 
-Playwright necesita sus navegadores instalados para poder realizar la navegación automatizada.
+La navegación automatizada usa Microsoft Edge. Si no está disponible, la aplicación usa Chromium de Playwright, que puede instalarse con el script `playwright.ps1` generado durante la compilación.
 
-Si fuera necesario, pueden instalarse utilizando el script de Playwright generado durante la compilación del proyecto.
+## Tests
+
+El proyecto `Milongas.Extractor.Tests` (xUnit) cubre:
+
+- la extracción de la agenda con un fragmento real del HTML de Hoy Milonga guardado en `Fixtures/`: nombre, tipo, horario, salón, barrio, imagen, clases, evento especial y modalidad de entrada;
+- los estados de cada evento (destacado, cancelado, finalizado y abierto);
+- casos límite: HTML vacío, agenda sin eventos y links sin identificador;
+- el cálculo y el ordenamiento por distancia.
+
+Para ejecutarlos:
+
+```bash
+dotnet test Milongas.Extractor.Tests
+```
+
+Los tests se ejecutan automáticamente en GitHub Actions en cada push y pull request. Al publicar un tag de versión (por ejemplo `v1.0.0`), otro workflow ejecuta los tests, genera la versión para Windows y la publica en Releases.
 
 ## Limitaciones actuales
 
@@ -225,7 +247,6 @@ Entre las posibles evoluciones del proyecto se encuentran:
 - geolocalización real del usuario;
 - cliente web o móvil;
 - soporte para Android e iOS;
-- tests automatizados;
 - logging estructurado;
 - mayor desacoplamiento entre la extracción de datos y la interfaz de usuario.
 
