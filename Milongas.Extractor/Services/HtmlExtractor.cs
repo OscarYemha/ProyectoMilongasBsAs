@@ -470,7 +470,7 @@ public class HtmlExtractor
         return string.Join(
             " ",
             decodificado.Split(
-                [' ', '\r', '\n', '\t'],
+                new[] { ' ', '\r', '\n', '\t' },
                 StringSplitOptions
                     .RemoveEmptyEntries));
     }

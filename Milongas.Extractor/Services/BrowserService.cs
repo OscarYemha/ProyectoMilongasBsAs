@@ -23,6 +23,31 @@ public class BrowserService : IAsyncDisposable
     private IPage? paginaAgenda;
     private IPage? paginaDetalle;
 
+    // Usa Microsoft Edge, que viene instalado en Windows 10 y 11, para que
+    // la versión descargable funcione sin instalar navegadores de Playwright.
+    // Si Edge no está disponible, usa el Chromium de Playwright.
+    private static async Task<IBrowser> LanzarNavegadorAsync(
+        IPlaywright playwright)
+    {
+        try
+        {
+            return await playwright.Chromium.LaunchAsync(
+                new BrowserTypeLaunchOptions
+                {
+                    Headless = true,
+                    Channel = "msedge"
+                });
+        }
+        catch (PlaywrightException)
+        {
+            return await playwright.Chromium.LaunchAsync(
+                new BrowserTypeLaunchOptions
+                {
+                    Headless = true
+                });
+        }
+    }
+
     private async Task InicializarAsync()
     {
         if (paginaAgenda is not null &&
@@ -35,11 +60,8 @@ public class BrowserService : IAsyncDisposable
             await Playwright.CreateAsync();
 
         browser =
-            await playwright.Chromium.LaunchAsync(
-                new BrowserTypeLaunchOptions
-                {
-                    Headless = true
-                });
+            await LanzarNavegadorAsync(
+                playwright);
 
         contextoAgenda =
             await browser.NewContextAsync();
